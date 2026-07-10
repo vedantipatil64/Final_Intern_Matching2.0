@@ -27,10 +27,13 @@
     "recharts": "^3.8.1"
   },
   "devDependencies": {
-    "@types/node": "^20.14.0",
-    "concurrently": "^8.2.2",
-    "tsx": "^4.15.0",
-    "typescript": "^5.4.5"
+    "@types/node": "^22.0.0",
+    "concurrently": "^9.2.3",
+    "tsx": "^4.23.0",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "esbuild": "npm:esbuild-wasm@^0.25.0"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

@@ -263,6 +263,7 @@ model UploadHistory {
   records_imported Int      @default(0)
   status          String   @default("Success")
   module          String   @default("General")
+  intern_ids      String   @default("[]")
 
   @@map("upload_history")
 }

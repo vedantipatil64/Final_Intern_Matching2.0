@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import * as XLSX from 'xlsx';
-import { getInterns, importInternsFile, deleteIntern } from '../api';
+import { getInterns, importInternsFile, deleteIntern, deleteLastUpload } from '../api';
 import { Intern, InternStatus, InternType } from '../types';
 import StatusBadge from '../components/StatusBadge';
 import SortableTable, { Column } from '../components/SortableTable';
@@ -13,6 +13,8 @@ const TYPES: InternType[] = ['B.Tech', 'MBA', 'Diploma', 'Sponsored'];
 export default function InternsList() {
   const [interns, setInterns] = useState<Intern[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deletingLastUpload, setDeletingLastUpload] = useState(false);
+  const [successMsg, setSuccessMsg] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -149,6 +151,11 @@ export default function InternsList() {
 
   return (
     <div className="p-8 space-y-6">
+      {successMsg && (
+        <div className="flex items-center gap-2 px-4 py-3 rounded-lg bg-green-50 border border-green-200 text-green-800 text-sm font-medium shadow-sm">
+          {successMsg}
+        </div>
+      )}
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -187,6 +194,37 @@ export default function InternsList() {
               }}
             />
           </label>
+          <button
+            id="delete-last-upload-btn"
+            disabled={deletingLastUpload}
+            onClick={async () => {
+              if (!confirm(
+                'Delete all interns from the last Excel upload?\n\nThis will NOT delete manually created interns.\nThis action cannot be undone.'
+              )) return;
+              setDeletingLastUpload(true);
+              try {
+                const result = await deleteLastUpload();
+                const params: Record<string, string> = {};
+                if (status) params.status = status;
+                if (internType) params.intern_type = internType;
+                if (branch) params.branch = branch;
+                if (search) params.search = search;
+                const updated = await getInterns(params);
+                setInterns(updated);
+                setSuccessMsg(
+                  `✅ Deleted ${result.deleted} intern${result.deleted !== 1 ? 's' : ''} from "${result.file_name}" (uploaded ${new Date(result.upload_time).toLocaleString('en-IN')})`
+                );
+                setTimeout(() => setSuccessMsg(''), 6000);
+              } catch (err: any) {
+                alert('Delete failed: ' + err.message);
+              } finally {
+                setDeletingLastUpload(false);
+              }
+            }}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 hover:border-red-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {deletingLastUpload ? '⏳ Deleting…' : '🗑 Delete Last Upload'}
+          </button>
           {interns.length > 0 && (
             <button
               onClick={async () => {

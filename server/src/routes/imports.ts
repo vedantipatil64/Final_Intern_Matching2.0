@@ -268,7 +268,8 @@ router.post('/', upload.single('file'), async (req, res) => {
           records_imported: created.length,
           status: errors.length > 0 ? 'Failed' : (warnings.length > 0 ? 'Warnings' : 'Success'),
           module: 'Intern Master',
-          uploaded_by: 'HR Admin'
+          uploaded_by: 'HR Admin',
+          intern_ids: JSON.stringify(created),
         }
       });
     } catch (dbErr) {

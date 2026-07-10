@@ -97,6 +97,12 @@ export const importInternsFile = (file: File) => {
   });
 };
 
+export const deleteLastUpload = () =>
+  req<{ deleted: number; file_name: string; upload_time: string; message?: string }>(
+    '/upload-history/last',
+    { method: 'DELETE' },
+  );
+
 // ── AutoAllotted helpers ─────────────────────────────────────────────────────
 export async function getAllSkillSuggestions(): Promise<string[]> {
   const [interns, guides] = await Promise.all([getInterns(), getGuides()]);
